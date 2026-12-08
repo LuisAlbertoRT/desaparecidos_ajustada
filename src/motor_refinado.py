@@ -30,6 +30,7 @@ Parámetros opcionales (kwargs)
     ruta_revision_manual     : Path al Excel revision_manual_score_SESNSP.xlsx
     hoja_verif    : hoja del primer archivo (default 0)
     hoja_revision : hoja del segundo archivo (default 1)
+    mostrar_progreso : muestra el avance de clasificación y selección de resultados
 
 Insumos necesarios
 ------------------
@@ -1083,26 +1084,29 @@ def _corroboradores(a: dict, b: dict) -> List[str]:
     return c
 
 
+@lru_cache(maxsize=300_000)
+def _toks_nombre_revision(x: str) -> Tuple[str, ...]:
+    x = re.sub(r"[^A-Z\s]", " ", _quitar_acentos(x).upper())
+    return tuple(w for w in x.split() if len(w) >= 2 and w not in _PARTICULAS_NOMBRE)
+
+
 def _tokens_nombre_coincidentes(a: dict, b: dict) -> int:
     """
     Cuántos tokens del nombre casan realmente (identicos o variante ortográfica >= 0.85).
     Distingue 'coincide solo en un apellido' (1 token) de coincidencia real (>= 2).
     """
-    def _toks(x: str) -> List[str]:
-        x = re.sub(r"[^A-Z\s]", " ", _quitar_acentos(str(x)).upper())
-        return [w for w in x.split() if len(w) >= 2 and w not in _PARTICULAS_NOMBRE]
-
-    ta, tb = _toks(a.get("nombre", "")), _toks(b.get("nombre", ""))
+    ta = _toks_nombre_revision(str(a.get("nombre", "")))
+    tb = _toks_nombre_revision(str(b.get("nombre", "")))
     if not ta or not tb:
         return 0
     restantes, n = list(tb), 0
     for w in ta:
         mejor_i, mejor_r = -1, 0.0
         for i, x in enumerate(restantes):
-            r = 1.0 if w == x else SequenceMatcher(None, w, x).ratio()
+            r = _ratio_token(w, x)
             if r > mejor_r:
                 mejor_r, mejor_i = r, i
-        if mejor_r >= 0.85:
+        if mejor_r >= UMBRAL_TOKEN_CUBIERTO:
             n += 1
             restantes.pop(mejor_i)
     return n
@@ -1642,6 +1646,7 @@ def motor_match_refinado(
         if "SIN DATO" in fh_st:   return 1
         return 0
 
+    _pb_resultados = _ProgressBar(len(A), desc="[Refinado] Seleccionando resultados") if mostrar_progreso else None
     for ia, a in A.items():
         # ─ Definitivos ─
         if ia in tiene_def:
@@ -1675,6 +1680,8 @@ def motor_match_refinado(
                     if p_new > p_old:
                         mejor = cand
             resultados[ia] = mejor  # type: ignore[assignment]
+            if _pb_resultados is not None:
+                _pb_resultados.update()
             continue
 
         # ─ Revisión manual ─
@@ -1761,6 +1768,8 @@ def motor_match_refinado(
                    for k, v in _verificaciones_descriptivas(ia, ib_top, A, B).items()},
             }
         # else: sin match → queda fuera de resultados
+        if _pb_resultados is not None:
+            _pb_resultados.update()
 
     # ── 11. Construir DataFrame de salida usando índice original de df_banci ──
     out = pd.DataFrame(

@@ -109,7 +109,8 @@ def _imputar_estado(fubs: pd.Series, comprimido: pd.DataFrame, col_fub: str,
     return imputado.set_axis(fubs.index)
 
 
-def indicios_formalizados(comprimido, verbose: bool = True, imputar: bool = False):
+def indicios_formalizados(comprimido, verbose: bool = True, imputar: bool = False,
+                         fubs_localizados=None):
     """Cuántos indicios de vida del directorio ya se formalizaron como localización.
 
     El directorio (`config.DIRECTORIO_INDICIOS_FILE`) es una foto congelada de las
@@ -138,6 +139,10 @@ def indicios_formalizados(comprimido, verbose: bool = True, imputar: bool = Fals
         tocan, así las barras de los demás estados no se mueven. Alimenta la
         lámina gemela de las 32 entidades con entidad imputada; `sin_estado`
         cuenta entonces sólo los localizados que NI ASÍ tienen entidad.
+    fubs_localizados : iterable de str, opcional
+        Limita la serie de localizados a estos FUB, que deben estar en el
+        directorio y figurar como localizados en el RNPDNO vigente. Los demás
+        localizados no se reclasifican como desaparecidos.
 
     Returns
     -------
@@ -191,6 +196,29 @@ def indicios_formalizados(comprimido, verbose: bool = True, imputar: bool = Fals
 
     d = directorio.copy()
     d["fub"] = d["fub"].astype(str).str.upper()
+    if fubs_localizados is not None:
+        seleccionados = pd.Series(fubs_localizados, dtype="string").str.strip().str.upper()
+        if seleccionados.empty or seleccionados.isna().any() or seleccionados.eq("").any():
+            raise ValueError("El corte de localizados contiene FUB vacíos o no tiene registros.")
+        if seleccionados.duplicated().any():
+            raise ValueError("El corte de localizados contiene FUB duplicados.")
+        seleccionados = set(seleccionados)
+        directorio_corte = d[d["fub"].isin(seleccionados)]
+        clas_corte = clas[clas["fub"].isin(seleccionados)]
+        if directorio_corte["fub"].duplicated().any() or clas_corte["fub"].duplicated().any():
+            raise ValueError("Hay FUB del corte duplicados en el directorio o en el RNPDNO.")
+        faltan_directorio = seleccionados - set(directorio_corte["fub"])
+        faltan_rn = seleccionados - set(clas_corte["fub"])
+        no_localizados = clas_corte.loc[
+            ~clas_corte["clasificacion_des"].isin(config.DIRECTORIO_INDICIOS_CLASIF_LOCALIZADO)
+        ]
+        if faltan_directorio or faltan_rn or not no_localizados.empty:
+            raise ValueError(
+                "El corte no coincide con los datos actuales: "
+                f"{len(faltan_directorio)} FUB ausentes del directorio, "
+                f"{len(faltan_rn)} ausentes del RNPDNO y "
+                f"{len(no_localizados)} sin estatus localizado."
+            )
     estado = d["estado_de_desaparicion"]
     estado_texto = estado.astype("string").str.strip().str.replace(
         r"\s+", " ", regex=True
@@ -208,6 +236,8 @@ def indicios_formalizados(comprimido, verbose: bool = True, imputar: bool = Fals
         # lámina original de las 32.
         fubs_loc = set(clas.loc[clas["clasificacion_des"].isin(
             config.DIRECTORIO_INDICIOS_CLASIF_LOCALIZADO), "fub"])
+        if fubs_localizados is not None:
+            fubs_loc &= seleccionados
         objetivo = sin_estado_mask & d["fub"].isin(fubs_loc)
         if objetivo.any():
             imputado = _imputar_estado(d.loc[objetivo, "fub"], comprimido,
@@ -222,6 +252,8 @@ def indicios_formalizados(comprimido, verbose: bool = True, imputar: bool = Fals
     d = d.merge(clas, on="fub", how="left")
 
     es_loc = d["clasificacion_des"].isin(config.DIRECTORIO_INDICIOS_CLASIF_LOCALIZADO)
+    if fubs_localizados is not None:
+        es_loc &= d["fub"].isin(seleccionados)
     sin_estado = int((sin_estado_mask & es_loc).sum())
     # Un FUB que no cruza sigue contando como desaparecido: no hay evidencia de
     # localización, y descartarlo inflaría el porcentaje de formalizados.

@@ -29,7 +29,7 @@ from src.settings import Settings
 # columnas conservadas o la lógica de derivación: entra en `clave_universo`. El
 # caché no depende de que se suba: su llave ya incluye el código de la capa
 # (`huella.huella_codigo`).
-VERSION_DERIVADAS = 28
+VERSION_DERIVADAS = 29
 
 # ── Columnas conservadas en el universo ──────────────────────────────────────
 # Todo lo que no esté aquí (ni sea una bandera is_*) se descarta: las columnas

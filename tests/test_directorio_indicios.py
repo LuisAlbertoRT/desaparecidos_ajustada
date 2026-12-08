@@ -11,6 +11,38 @@ from src.directorio_indicios import indicios_formalizados
 
 
 class IndiciosFormalizadosTests(unittest.TestCase):
+    def test_corte_localizados_conserva_desaparecidos_y_excluye_otros_localizados(self):
+        directorio = pd.DataFrame({
+            "fub": ["A", "B", "C", "D"],
+            "estado_de_desaparicion": ["Tamaulipas", "Tamaulipas", None, None],
+        })
+        comprimido = pd.DataFrame({
+            "fub_rnpdno": ["A", "B", "C", "D"],
+            "clasificacion_des_derivada_rnpdno": [
+                "Desaparecidos", "Localizados", "Localizados", "Localizados",
+            ],
+            "nombre_entidad_derivada_rnpdno": [None, None, "Jalisco", "Jalisco"],
+            "estado_final_nuevo": [None] * 4,
+        })
+        with patch("src.directorio_indicios.leer_excel", return_value=directorio), \
+             patch("src.directorio_indicios.IMPUTACION_CURP_FILE") as ruta:
+            ruta.exists.return_value = False
+            tabla, _, conteos = indicios_formalizados(
+                comprimido, verbose=False, fubs_localizados=["b", " c "]
+            )
+            _, imputada, conteos_imp = indicios_formalizados(
+                comprimido, verbose=False, imputar=True, fubs_localizados=["b", " c "]
+            )
+            self.assertEqual(int(tabla["todavia_desaparecidos"].sum()), 1)
+            self.assertEqual(int(tabla["localizados"].sum()), 1)
+            self.assertEqual(conteos["nacional"], 2)
+            self.assertEqual(conteos["sin_estado"], 1)
+            self.assertEqual(int(imputada["localizados"].sum()), 2)
+            self.assertEqual(conteos_imp["sin_estado"], 0)
+            for fubs in (["A"], ["NO_EXISTE"], ["B", "b"], [""]):
+                with self.subTest(fubs=fubs), self.assertRaises(ValueError):
+                    indicios_formalizados(comprimido, verbose=False, fubs_localizados=fubs)
+
     def test_marcadores_de_32_entidades_usan_el_universo_de_cada_grafica(self):
         directorio = pd.DataFrame({
             "fub": ["FUB1", "FUB2", "FUB3", "FUB4", "FUB5", "FUB6"],

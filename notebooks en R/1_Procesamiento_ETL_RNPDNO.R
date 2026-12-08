@@ -4,7 +4,6 @@
 # Rscript 1_Procesamiento_ETL_RNPDNO.R <archivo RNPDNO> <carpeta RENAPO> <salida parquet>
 # El archivo de entrada puede ser Parquet o un Excel con las tres hojas originales.
 # Las rutas son argumentos: este script no depende de la ubicación de otro proyecto.
-
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 3L) {
   stop("Uso: Rscript 1_Procesamiento_ETL_RNPDNO.R <RNPDNO> <carpeta RENAPO> <salida parquet>")

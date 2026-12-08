@@ -165,6 +165,11 @@ Consecuencias:
 | 2 | `CATALOGO_REGEX_CI_POR_ENTIDAD`, uno por entidad | 103,079 |
 | 3 | `CATALOGO_REGEX_CI_POR_ENTIDAD_2`, uno por entidad, más las siglas de Oaxaca | sin medir con ese corte |
 | 4 | `CATALOGO_REGEX_CI_POR_ENTIDAD_3`, unión de la 2 y la 3, sin las siglas de Oaxaca | sin medir con ese corte |
+| 5 | Catálogo de la modalidad 4 con la entidad RNPDNO o la entidad extraída | sin medir con ese corte |
+
+En las modalidades 2 a 5 también se aplica el patrón de la Fiscalía General de la
+República a todos los expedientes, incluso cuando la entidad es otra o falta.
+El patrón federal es independiente de la dependencia de origen.
 
 La modalidad 3 es la traducción del código en R. En Oaxaca agrega una segunda capa,
 porque su patrón acepta casi cualquier número-texto-año: de los folios que lo pasan se
@@ -193,9 +198,9 @@ Un FUB que aparece en dos archivos cuenta una vez.
 La implementación es única —`src.cleaning.clasificar_carpeta`— y la usa la CAPA B
 (`derivadas.py`) sobre `expedientes_rnpdno`. El perfil hereda la modalidad de `config.py`;
 sólo se sobrescribe en `perfiles/*.toml` si un reporte concreto necesita otra.
-Antes de aplicar el patrón, se recortan los espacios de los extremos y cada secuencia
-de espacios internos se reduce a uno; esto evita rechazar folios válidos por espacios
-duplicados capturados en el expediente.
+En las modalidades 2 a 5 se eliminan todos los espacios en blanco del expediente
+antes de aplicar los patrones; la columna original se conserva en las exportaciones.
+La modalidad 1 mantiene los espacios para reconocer los límites de las palabras.
 
 Antes el ETL y la carga también marcaban una indicadora de carpeta
 (`indicadora_carpeta_derivada_rnpdno`, `indicadora_carpeta`) con su subfiltro

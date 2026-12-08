@@ -358,6 +358,9 @@ def clasificar_carpeta(expediente: pd.Series,
     modalidad 5 → usa el catálogo de la modalidad 4 con ambas claves de entidad;
                   basta con que el folio pase para cualquiera de ellas.
 
+    En las modalidades 2 a 5, el patrón de la Fiscalía General de la República
+    también se aplica a todos los expedientes, independientemente de la entidad.
+
     Si `modalidad` es None se toma de `config.MODALIDAD_CLASIFICACION_CARPETA`.
 
     Devuelve una Serie booleana (True = con carpeta).
@@ -377,14 +380,14 @@ def clasificar_carpeta(expediente: pd.Series,
             valido |= clasificar_carpeta(expediente, clave, modalidad=4)
         return valido
 
-    # Los patrones están anclados con ^...$; quita espacios de borde y reduce los
-    # espacios internos repetidos, que aparecen en folios válidos capturados.
-    exp = (expediente.fillna("").astype(str).str.strip()
-           .str.replace(r"\s+", " ", regex=True).str.upper())
+    exp = expediente.fillna("").astype(str).str.upper()
 
     if modalidad == 1:
         return exp.str.contains(normalizar_regex(config.RNPDNO_REGEX_CARPETA),
                                 regex=True, na=False)
+
+    # Los catálogos por entidad validan folios sin espacios en blanco.
+    exp = exp.str.replace(r"\s+", "", regex=True)
 
     if modalidad not in (2, 3, 4):
         raise ValueError(
@@ -405,7 +408,8 @@ def clasificar_carpeta(expediente: pd.Series,
         catalogo, siglas_oaxaca = config.CATALOGO_REGEX_CI_POR_ENTIDAD_3, None
 
     claves = pd.to_numeric(cve_entidad, errors="coerce")
-    mask = pd.Series(False, index=exp.index)
+    patron_federal = catalogo["Fiscalía General de la República"]
+    mask = exp.str.contains(normalizar_regex(patron_federal), regex=True, na=False)
     sin_patron = []
     for cve, nombre in config.ENTIDADES.items():
         patron = catalogo.get(nombre)
@@ -421,9 +425,9 @@ def clasificar_carpeta(expediente: pd.Series,
             # siglas extraíbles queda en NaN y `isin` lo marca False.
             siglas = exp.loc[sel].str.extract(config.REGEX_SIGLAS_CI_OAXACA, expand=False)
             valido = valido & siglas.isin(siglas_oaxaca)
-        mask.loc[sel] = valido
+        mask.loc[sel] |= valido
     if sin_patron:
-        print(f"  ⚠️ Sin regex de carpeta en el catálogo (se marcan 'Sin carpeta'): {sin_patron}")
+        print(f"  ⚠️ Sin regex estatal de carpeta en el catálogo; sólo aplica el federal: {sin_patron}")
     return mask
 
 

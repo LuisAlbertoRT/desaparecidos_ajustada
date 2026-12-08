@@ -189,6 +189,30 @@ class ResolverEstadoExtraidoTests(unittest.TestCase):
         resultado = derivar_rnpdno(rn, set(), {}, cfg, verbose=False)
         self.assertEqual(resultado["estado_final_nuevo"].tolist(), ["Tabasco", "Sonora"])
 
+    def test_derivacion_valida_folio_sin_espacios_y_conserva_el_original(self):
+        expedientes = [" CI - ABC - 12345 - 08 - 26 ", " \t ", None]
+        rn = pd.DataFrame({
+            "fub_rnpdno": ["a", "b", "c"],
+            "expedientes_rnpdno": expedientes,
+            "dependencia_origen_rnpdno": ["Fiscalía"] * 3,
+            "idestado_derivada_rnpdno": [1, 1, 1],
+            "fecha_hechos_modificada_derivada_rnpdno": pd.to_datetime(["2024-01-01"] * 3),
+            "clasificacion_des_derivada_rnpdno": ["Desaparecidos"] * 3,
+            "curp_vic_valida_derivada_rnpdno": [False] * 3,
+        })
+        cfg = Settings.desde_dict({
+            "reglas_post": [],
+            "modalidad_clasificacion_carpeta": 3,
+            "modalidad_manual_clasificacion_carpeta": False,
+            "usar_estado_extraido_para_clasificar_carpeta": False,
+            "propagar_delito_banci": False,
+        })
+        resultado = derivar_rnpdno(rn, set(), {}, cfg, verbose=False)
+        self.assertEqual(resultado["is_cfval_derivada_rnpdno"].tolist(), [True, False, False])
+        self.assertEqual(resultado["is_cfvac_derivada_rnpdno"].tolist(), [False, True, True])
+        self.assertEqual(resultado["expedientes_rnpdno"].iloc[:2].tolist(), expedientes[:2])
+        self.assertTrue(pd.isna(resultado["expedientes_rnpdno"].iloc[2]))
+
     def test_estado_extraido_para_clasificar_carpeta_es_configurable(self):
         anterior = config.USAR_ESTADO_EXTRAIDO_PARA_CLASIFICAR_CARPETA
         try:

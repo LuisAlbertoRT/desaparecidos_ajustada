@@ -359,7 +359,7 @@ def pui_coincidencias_mas_reciente(directorio=None) -> Path | None:
 PUI_LOCAL_FILE = _ruta_declarada(
     "PIPELINE_PUI_ARCHIVO",
     #PUI_DIR / "reporte_coincidencias_validas_2026-07-01.csv",                  # <------ Aquí se cambia el archivo de PUI
-    PUI_DIR / "reporte_coincidencias_validas_2026-11-25.csv",                   # <------ Aquí se cambia el archivo de PUI
+    PUI_DIR / "reporte_coincidencias_validas_2026-12-08.csv",                   # <------ Aquí se cambia el archivo de PUI
 )
 
 # El insumo que leen el notebook 3 y src/drive.py. En modo "drive" es el corte que
@@ -1116,7 +1116,7 @@ CATALOGO_REGEX_CI_POR_ENTIDAD = {
     "Baja California": r"^(?i)\d(?:[-/]?\d{2})(?:[-/]?\d{3})(?:[-/]?\d{4})(?:[-/]?\d{5})$",
     "Baja California Sur": r"^(?i)[a-z]{3}(?:[-/]?[1-9]\d*)(?:[-/]?\d{4})(?:[-/]?nuc)$",
     "Coahuila": r"^(?i)[a-z0-9]{1,5}(?:[-/]?[a-z0-9]{3})(?:[-/]?[a-z0-9]{5,10})(?:[-/]?\d{4})$",
-    "Colima": r"^(?i)nsjp/[a-z]{3}/(?:ci|ch)/[a-z0-9]{1,50} [0-9]{1,3}/\d{4}$",
+    "Colima": r"^(?i)nsjp/[a-z]{3}/(?:ci|ch)/[a-z0-9]{1,50}[0-9]{1,3}/\d{4}$",
     "Chiapas": r"^(?i)\d{4}(?:[-/]?\d{3})(?:[-/]?\d{4})(?:[-/]?\d{4,5})$",
     "Chihuahua": r"^(?i)\d{2}(?:[-/]?\d{4})(?:[-/]?\d{7})$",
     "Ciudad de México": r"^(?i)(?:ci|ae)[-/](?:f[a-z0-9]+|e)[-/][a-z0-9]+(?:[/-][a-z0-9]+)*[-/]ui[-/]?\d+(?:\s)?(?:[-/]?(?:s|c)[-/]d)[-/]\d{5}[-/](0[1-9]|1[0-2])[-/]\d{4}$",
@@ -1156,16 +1156,15 @@ PREFIJO_COAH = r"(?:c\.?i\.?|a\.?p\.?p\.?)"
 
 CATALOGO_REGEX_CI_POR_ENTIDAD_2 = {
     "Fiscalía General de la República": r"^(?i)FED(?:[-/])[A-Z]+(?:[-/])[A-Z]+(?:(?:[-/])[A-Z]+)*(?:[-/])\d{7}(?:[-/])\d{4}$",
-    "Fiscalía General (BANCI MATCH)": r"^(?i)FED(?:[-/])[A-Z]+(?:[-/])[A-Z]+(?:(?:[-/])[A-Z]+)*(?:[-/])\d{7}(?:[-/])\d{4}$",
     "Aguascalientes": r"^(?:CI|CH|ACTC)[-/][A-Za-z]{3}[-/]\d{5}[-/](0[1-9]|1[0-2])[-/]\d{2}$",
     "Baja California": r"^(?i)\d{4}[-/]\d{4}[-/]\d{5}(?:[-/](?:AP|AC|NAC|NUC))?$",
     "Baja California Sur": rf"^(?i)(?:{'|'.join(NOMENCLATURAS_BCS)})(?:[-/]?[1-9]\d*)(?:[-/]?[a-z0-9]+)(?:[-/]?(?:nuc|\d{{4}}))$",
     "Chiapas": r"^(?i)C\.I\.\d{4}[-/]\d{3}[-/]\d{4}[-/]\d{4,5}$",
     "Chihuahua": r"^(?i)\d{2}(?:[-/]?\d{4})(?:[-/]?\d{7})$",
-    "Ciudad de México": r"^(?i)(?:ci|ae)[-/](?:e[-/])?f[a-z0-9]+[-/][a-z0-9]+(?:[/-][a-z0-9]+)*[-/]ui[-/]?\d+(?:\s)?(?:[-/]?(?:s|c)[-/]d)[-/]\d{1,5}[-/](0[1-9]|1[0-2])[-/]\d{4}$",
+    "Ciudad de México": r"^(?i)(?:ci|ae)[-/](?:e[-/])?f[a-z0-9]+[-/][a-z0-9]+(?:[/-][a-z0-9]+)*[-/]ui[-/]?\d+(?:[-/]?(?:s|c)[-/]d)[-/]\d{1,5}[-/](0[1-9]|1[0-2])[-/]\d{4}$",
     "Campeche": r"^(?i)(?:ci|ac)(?:[-/]?\d{1,3})(?:[-/]?\d{4})(?:[-/]?[1-9]\d*)$",
     "Coahuila": rf"(?i)^{PREFIJO_COAH}(?:[-/]?{PREFIJO_COAH})?[-/]?\d+[-/](?:\d{{4}}|[a-z]+)(?:[-/](?:ulpnl|atpdt?)[-/]\d{{4}})?$",
-    "Colima": r"^(?i)nsjp/[a-z]{3}/(?:ci|ch)/[a-z0-9]{1,50}[ /][0-9]{1,3}/\d{4}$",
+    "Colima": r"^(?i)nsjp/[a-z]{3}/(?:ci|ch)/[a-z0-9]{1,50}/?[0-9]{1,3}/\d{4}$",
     "Durango": r"^(?i)c\.?(?:d\.?)?i\.?/fge/r[0-9]{1,2}(?:/[a-z]{3})?/\d+/\d{4}$",
     "Guanajuato": r"^(?i)\d+(?:[-/]?\d{4})$",
     "Guerrero": r"^(?i)(?:\d{14}(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])\d{2}|[a-z]{3}/[a-z]{2}/\d{2}/\d{3}/\d{4})$",
@@ -1181,13 +1180,13 @@ CATALOGO_REGEX_CI_POR_ENTIDAD_2 = {
     "Sonora": r"^(?i)[a-z0-9]{1,5}(?:[-/]?[a-z0-9]{1,5})(?:[-/]?[a-z0-9]{1,5})(?:[-/]?\d{1,4})(?:[-/]?[a-z0-9]{1,5})(?:[-/]?\d{1,2})[-/]\d{4}$",
     "Tabasco": r"^(?i)ci[-/][a-z0-9_]{2,20}(?:[-/][a-z0-9_]{1,20}){0,3}[-/]?\d+[-/]?\d{4}$",
     "Tamaulipas": r"^(?i)(?:fgjt(?:[-/][a-z0-9]+){2,5}[-/]\d+[-/]\d{4}|\d{2}[-/]?\d{2}[-/]?\d{3}[-/]?\d+[-/]?\d{4})$",
-    "Tlaxcala": r"^C\.I\.\s?FG-[A-Za-z0-9]+[-/][0-9]+[-/][0-9]{4}$",
+    "Tlaxcala": r"^C\.I\.FG-[A-Za-z0-9]+[-/][0-9]+[-/][0-9]{4}$",
     "Veracruz": r"^(?i)(?:[a-z0-9]{1,6}(?:[-/]?\d+)(?:[-/]?\d{2,4})|(?:[a-z0-9]{1,12}[-/])+(?:feadpd|fedfp|fepd|feiddfpdcp|fedfpdcp|feiddfp|fedfpm)(?:[-/][a-z0-9]{1,12})*[-/]\d+[-/]\d{2,4})$",
-    "Yucatán": r"^(?i)(?:[a-z0-9]{2}(?:[-/]?\d{3,6})(?:[-/]?\d{4})|fge(?:[-/]?[a-z0-9.áéíóúñ -]+)(?:[-/]?[a-z0-9._ -]+)(?:[-/]?\d{4}))$",
+    "Yucatán": r"^(?i)(?:[a-z0-9]{2}(?:[-/]?\d{3,6})(?:[-/]?\d{4})|fge(?:[-/]?[a-z0-9.áéíóúñ-]+)(?:[-/]?[a-z0-9._-]+)(?:[-/]?\d{4}))$",
     "Zacatecas": r"^(?i)(?:fgjez(?:[-/]?[a-z0-9_-]+)(?:[-/]?[a-z0-9_-]+)(?:[-/]?\d+)(?:[-/]?\d{4}[-/]?(?:0?[1-9]|1[0-2]))|\d+[-/]?\d{4}[-/]?(?:0?[1-9]|1[0-2])|av[-/]?\d+[-/]?\d{4}[-/]?(?:0?[1-9]|1[0-2]))$",
     "Nayarit": r"^(?i)nay(?:[-/]?[a-z0-9]{2,5})(?:[-/]?m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3}))(?:[-/]?(?:ci|rh))(?:[-/]?\d{5,7})(?:[-/]?\d{4})$",
     "Michoacán": r"^[A-Za-z0-9]{2,10}[-/]?[0-9]+(?:[-/]?[0-9]+)?[-/]?[0-9]{4}$",
-    "Puebla": r"^FGEP/CDI/[A-Za-z0-9.\- ]+/[A-Za-z0-9.\- ]+/[0-9]+/[0-9]{4}$",
+    "Puebla": r"^FGEP/CDI/[A-Za-z0-9.\-]+/[A-Za-z0-9.\-]+/[0-9]+/[0-9]{4}$",
     "Quintana Roo": r"^(?i)(?:FGE/QROO|CI)(?:/[A-Z0-9]+)+/?$"
 }
 
